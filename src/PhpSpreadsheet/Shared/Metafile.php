@@ -4,9 +4,6 @@ namespace PhpOffice\PhpSpreadsheet\Shared;
 
 use GdImage;
 use PhpOffice\PhpSpreadsheet\Exception;
-use PhpOffice\WMF\Reader\Detector;
-use PhpOffice\WMF\Reader\EMF\GD as EmfReader;
-use PhpOffice\WMF\Reader\WMF\GD as WmfReader;
 use Throwable;
 
 /**
@@ -14,9 +11,9 @@ use Throwable;
  */
 class Metafile
 {
-    const TYPE_WMF = Detector::TYPE_WMF;
-    const TYPE_EMF = Detector::TYPE_EMF;
-    const TYPE_EMFPLUS = Detector::TYPE_EMFPLUS;
+    const TYPE_WMF = 'wmf';
+    const TYPE_EMF = 'emf';
+    const TYPE_EMFPLUS = 'emf+';
 
     const MIMETYPE_WMF = 'image/x-wmf';
     const MIMETYPE_EMF = 'image/x-emf';
@@ -31,9 +28,7 @@ class Metafile
      */
     public static function detect(string $content): ?string
     {
-        $type = Detector::detect($content);
-
-        return $type === Detector::TYPE_UNKNOWN ? null : $type;
+        return null;
     }
 
     /**
@@ -43,14 +38,7 @@ class Metafile
      */
     public static function detectFile(string $path): ?string
     {
-        $ctx = File::getContext($path);
-        $header = @file_get_contents($path, false, $ctx, 0, self::HEADER_LENGTH);
-        if ($header === false || (!Detector::isWMF($header) && !Detector::isEMF($header))) {
-            return null;
-        }
-        $content = @file_get_contents($path, false, $ctx);
-
-        return ($content === false) ? null : self::detect($content);
+        return null;
     }
 
     /**
@@ -76,19 +64,6 @@ class Metafile
      */
     public static function toGdImage(string $content): GdImage
     {
-        $reader = Detector::isWMF($content) ? new WmfReader() : new EmfReader();
-
-        try {
-            if ($reader->loadFromString($content)) {
-                $image = $reader->getResource();
-                if ($image instanceof GdImage) {
-                    return $image;
-                }
-            }
-        } catch (Throwable $e) {
-            throw new Exception('Unable to render metafile: ' . $e->getMessage(), 0, $e);
-        }
-
         throw new Exception('Unable to render metafile');
     }
 
@@ -107,15 +82,7 @@ class Metafile
      */
     public static function tryToGdImage(?string $content): ?GdImage
     {
-        if ($content === null) {
-            return null;
-        }
-
-        try {
-            return self::toGdImage($content);
-        } catch (Exception) {
-            return null;
-        }
+        return null;
     }
 
     /**
@@ -123,9 +90,7 @@ class Metafile
      */
     public static function tryToPng(?string $content): ?string
     {
-        $image = self::tryToGdImage($content);
-
-        return ($image === null) ? null : self::encodePng($image);
+        return null;
     }
 
     private static function encodePng(GdImage $image): string
